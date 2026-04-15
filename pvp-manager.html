@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMP PvP — Tier Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4fb;--bg2:#ffffff;--bg3:#f4f7fd;--bg4:#e6ecf7;--bg5:#d4dcee;
+  --border:rgba(45,116,212,0.11);--border2:rgba(45,116,212,0.20);--border3:rgba(45,116,212,0.32);
+  --text:#111827;--text2:#4b5f80;--text3:#94a3bc;
+  --blue:#2d74d4;--blue2:#1d5fb8;--bluedim:rgba(45,116,212,0.09);--bluedim2:rgba(45,116,212,0.15);
+  --green:#15a05e;--greendim:rgba(21,160,94,0.09);--greenborder:rgba(21,160,94,0.22);
+  --red:#cf3535;--reddim:rgba(207,53,53,0.09);--redborder:rgba(207,53,53,0.22);
+  --amber:#b06810;--amberdim:rgba(176,104,16,0.09);--amberborder:rgba(176,104,16,0.22);
+  --purple:#6052c0;--purpledim:rgba(96,82,192,0.09);
+  --teal:#0f8c9e;--tealdim:rgba(15,140,158,0.09);
+  --r:8px;--r2:12px;--r3:16px;
+  --sidebar-bg:#18243d;--sidebar-border:rgba(255,255,255,0.07);
+  --sidebar-item:rgba(255,255,255,0.58);--sidebar-active:rgba(45,116,212,0.20);
+  --sidebar-section:rgba(255,255,255,0.24);
+}
+.dark{
+  --bg:#080b12;--bg2:#0d1119;--bg3:#131720;--bg4:#1a1f2c;--bg5:#20263a;
+  --border:rgba(255,255,255,0.055);--border2:rgba(255,255,255,0.10);--border3:rgba(255,255,255,0.16);
+  --text:#dde2f0;--text2:#7d8599;--text3:#454d62;
+  --blue:#4a8fd1;--blue2:#6aaae0;--bluedim:rgba(74,143,209,0.10);--bluedim2:rgba(74,143,209,0.18);
+  --green:#3cb87a;--greendim:rgba(60,184,122,0.10);--greenborder:rgba(60,184,122,0.25);
+  --red:#e05252;--reddim:rgba(224,82,82,0.10);--redborder:rgba(224,82,82,0.25);
+  --amber:#d49040;--amberdim:rgba(212,144,64,0.10);--amberborder:rgba(212,144,64,0.25);
+  --purple:#8b7fd4;--purpledim:rgba(139,127,212,0.10);
+  --teal:#3aa8a8;--tealdim:rgba(58,168,168,0.10);
+  --sidebar-bg:#0a0e18;--sidebar-border:rgba(255,255,255,0.06);
+  --sidebar-item:rgba(255,255,255,0.52);--sidebar-active:rgba(74,143,209,0.18);
+  --sidebar-section:rgba(255,255,255,0.20);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:"Cabinet Grotesk",sans-serif;font-size:14px;}
+body{display:flex;overflow:hidden;transition:background 0.2s;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:224px;height:100vh;background:var(--sidebar-bg);
+  border-right:1px solid var(--sidebar-border);
+  display:flex;flex-direction:column;position:fixed;left:0;top:0;z-index:50;
+  overflow-y:auto;transition:background 0.2s;
+}
+.sidebar-logo{padding:20px 18px 18px;border-bottom:1px solid var(--sidebar-border);margin-bottom:6px;}
+.logo-mark{display:flex;align-items:center;gap:11px;}
+.logo-icon{
+  width:34px;height:34px;border-radius:9px;flex-shrink:0;
+  background:linear-gradient(135deg,#4a8fd1 0%,#1d5fb8 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 10px rgba(29,95,184,0.45);
+}
+.logo-text{font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.2px;line-height:1.1;}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.36);font-family:"DM Mono",monospace;margin-top:2px;}
+.nav-section{font-size:9px;color:var(--sidebar-section);font-family:"DM Mono",monospace;letter-spacing:1.2px;padding:14px 18px 4px;text-transform:uppercase;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:8px 18px;cursor:pointer;
+  font-size:13px;font-weight:500;color:var(--sidebar-item);
+  border-left:2px solid transparent;transition:all 0.12s;
+}
+.nav-item:hover{color:rgba(255,255,255,0.88);background:rgba(255,255,255,0.07);}
+.nav-item.active{color:#fff;background:var(--sidebar-active);border-left-color:#4a8fd1;}
+.nav-icon{
+  width:28px;height:28px;border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,0.07);flex-shrink:0;transition:background 0.12s;
+}
+.nav-item.active .nav-icon{background:rgba(74,143,209,0.28);}
+.nav-item:hover .nav-icon{background:rgba(255,255,255,0.12);}
+.nav-badge{
+  margin-left:auto;background:rgba(224,82,82,0.22);color:#ff7575;
+  border-radius:99px;font-size:10px;font-weight:700;font-family:"DM Mono",monospace;padding:1px 6px;
+}
+.sidebar-footer{margin-top:auto;padding:14px 18px;border-top:1px solid var(--sidebar-border);}
+.theme-toggle{
+  width:100%;display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.09);
+  border-radius:var(--r);padding:8px 12px;cursor:pointer;
+  color:rgba(255,255,255,0.52);font-family:"Cabinet Grotesk",sans-serif;
+  font-size:12px;font-weight:600;transition:all 0.12s;
+}
+.theme-toggle:hover{background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.82);}
+.toggle-track{
+  margin-left:auto;width:32px;height:18px;background:rgba(255,255,255,0.15);
+  border-radius:99px;position:relative;transition:background 0.2s;flex-shrink:0;
+}
+.toggle-track.on{background:var(--blue);}
+.toggle-thumb{
+  position:absolute;top:2px;left:2px;width:14px;height:14px;
+  background:#fff;border-radius:50%;transition:transform 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle-track.on .toggle-thumb{transform:translateX(14px);}
+
+/* ── MAIN ── */
+.main{margin-left:216px;flex:1;height:100vh;overflow-y:auto;padding:28px 32px;background:var(--bg);transition:background 0.2s;}
+.page{display:none;animation:fadeIn 0.15s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ── TOP BAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+.topbar-left{display:flex;align-items:center;gap:8px;}
+.breadcrumb-sep{color:var(--text3);font-size:13px;}
+.breadcrumb{font-size:13px;color:var(--text2);}
+.admin-chip{display:flex;align-items:center;gap:5px;background:var(--amberdim);border:1px solid var(--amberborder);border-radius:99px;padding:4px 11px;font-size:11px;font-weight:700;color:var(--amber);}
+.user-avatar{width:34px;height:34px;border-radius:9px;background:var(--bluedim2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;}
+
+/* ── PAGE HEADER ── */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;}
+.page-title{font-size:22px;font-weight:900;letter-spacing:-0.5px;}
+.page-sub{font-size:13px;color:var(--text2);margin-top:3px;}
+.header-actions{display:flex;gap:8px;align-items:center;flex-shrink:0;}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;gap:14px;margin-bottom:24px;}
+.stats-grid-4{grid-template-columns:repeat(4,1fr);}
+.stats-grid-3{grid-template-columns:repeat(3,1fr);}
+.stats-grid-2{grid-template-columns:repeat(2,1fr);}
+.stat-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);
+  padding:18px 20px;position:relative;overflow:hidden;
+  box-shadow:0 1px 3px rgba(17,24,39,0.05),0 2px 8px rgba(17,24,39,0.03);
+  transition:box-shadow 0.15s,border-color 0.15s;
+}
+.dark .stat-card{box-shadow:none;}
+.stat-card:hover{box-shadow:0 2px 12px rgba(17,24,39,0.09);border-color:var(--border2);}
+.dark .stat-card:hover{box-shadow:0 0 0 1px var(--border2);}
+.stat-accent{position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-label{font-size:10px;color:var(--text3);font-family:"DM Mono",monospace;letter-spacing:0.8px;margin-bottom:10px;}
+.stat-val{font-size:28px;font-weight:900;letter-spacing:-1px;line-height:1;}
+.stat-val.blue{color:var(--blue);}
+.stat-val.green{color:var(--green);}
+.stat-val.red{color:var(--red);}
+.stat-val.amber{color:var(--amber);}
+.stat-val.purple{color:var(--purple);}
+.stat-val.teal{color:var(--teal);}
+.stat-foot{font-size:11px;color:var(--text3);margin-top:6px;}
+
+/* ── CARDS ── */
+.card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);
+  padding:20px;margin-bottom:16px;
+  box-shadow:0 1px 3px rgba(17,24,39,0.05);transition:border-color 0.15s;
+}
+.dark .card{box-shadow:none;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.card-title{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px;}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+/* ── TABLE ── */
+.table-wrap{border-radius:var(--r2);border:1px solid var(--border);overflow:hidden;background:var(--bg2);box-shadow:0 1px 3px rgba(17,24,39,0.05);}
+.dark .table-wrap{box-shadow:none;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead{background:var(--bg3);}
+th{padding:10px 14px;text-align:left;font-size:10px;font-weight:600;color:var(--text3);font-family:"DM Mono",monospace;letter-spacing:0.6px;border-bottom:1px solid var(--border);}
+td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr{cursor:pointer;transition:background 0.1s;}
+tbody tr:hover td{background:var(--bg3);}
+.td-mono{font-family:"DM Mono",monospace;font-size:11px;color:var(--text2);}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:700;font-family:"DM Mono",monospace;white-space:nowrap;}
+.b-blue{background:var(--bluedim2);color:var(--blue);}
+.b-green{background:var(--greendim);color:var(--green);border:1px solid var(--greenborder);}
+.b-red{background:var(--reddim);color:var(--red);border:1px solid var(--redborder);}
+.b-amber{background:var(--amberdim);color:var(--amber);border:1px solid var(--amberborder);}
+.b-purple{background:var(--purpledim);color:var(--purple);}
+.b-teal{background:var(--tealdim);color:var(--teal);}
+.b-gray{background:var(--bg4);color:var(--text2);border:1px solid var(--border2);}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:"Cabinet Grotesk",sans-serif;transition:all 0.12s;white-space:nowrap;}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 1px 4px rgba(45,116,212,0.28);}
+.btn-primary:hover{background:var(--blue2);box-shadow:0 2px 8px rgba(45,116,212,0.38);transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2);}
+.btn-ghost:hover{color:var(--text);background:var(--bg3);}
+.btn-danger{background:var(--reddim);color:var(--red);border:1px solid var(--redborder);}
+.btn-danger:hover{background:rgba(207,53,53,0.15);}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.btn-xs{padding:3px 8px;font-size:11px;}
+
+/* ── MODAL ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(10,18,35,0.55);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-bg.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r3);padding:28px;width:520px;max-width:96vw;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(10,18,35,0.16);}
+.modal-lg{width:680px;}
+.modal-title{font-size:18px;font-weight:900;margin-bottom:20px;letter-spacing:-0.4px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:24px;padding-top:16px;border-top:1px solid var(--border);}
+
+/* ── FORMS ── */
+.form-group{margin-bottom:14px;}
+.form-label{display:block;font-size:11px;color:var(--text2);font-family:"DM Mono",monospace;letter-spacing:0.5px;margin-bottom:6px;}
+.form-input,.form-select,.form-textarea{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r);
+  padding:9px 12px;color:var(--text);font-family:"Cabinet Grotesk",sans-serif;font-size:13px;outline:none;transition:border 0.12s,box-shadow 0.12s;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--bluedim);}
+.form-select option{background:var(--bg2);}
+.form-textarea{resize:vertical;min-height:80px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+/* ── MISC ── */
+.warn-bar{height:6px;background:var(--bg4);border-radius:99px;overflow:hidden;margin-top:4px;}
+.warn-fill{height:100%;border-radius:99px;transition:width 0.3s;}
+.tabs{display:flex;gap:2px;background:var(--bg3);border-radius:var(--r);padding:3px;margin-bottom:20px;width:fit-content;border:1px solid var(--border);}
+.tab{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;color:var(--text2);transition:all 0.12s;}
+.tab.active{background:var(--bg2);color:var(--text);border:1px solid var(--border2);box-shadow:0 1px 3px rgba(17,24,39,0.07);}
+.filters{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
+.search{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:8px 12px;color:var(--text);font-size:13px;outline:none;width:220px;font-family:"Cabinet Grotesk",sans-serif;transition:border 0.12s,box-shadow 0.12s;}
+.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--bluedim);}
+.empty{text-align:center;padding:48px 24px;color:var(--text3);}
+.empty-icon{margin-bottom:12px;opacity:0.35;}
+.empty-text{font-size:13px;}
+.progress{height:4px;background:var(--bg4);border-radius:99px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:99px;}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.detail-row:last-child{border-bottom:none;}
+.alert{border-radius:var(--r);padding:12px 14px;font-size:12px;margin-bottom:12px;line-height:1.5;}
+.alert-red{background:var(--reddim);border:1px solid var(--redborder);color:var(--red);}
+.alert-amber{background:var(--amberdim);border:1px solid var(--amberborder);color:var(--amber);}
+.alert-green{background:var(--greendim);border:1px solid var(--greenborder);color:var(--green);}
+.alert-blue{background:var(--bluedim);border:1px solid var(--border2);color:var(--blue);}
+.log-row{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.log-row:last-child{border-bottom:none;}
+.log-time{font-family:"DM Mono",monospace;font-size:10px;color:var(--text3);white-space:nowrap;min-width:130px;padding-top:1px;}
+.log-dot{width:6px;height:6px;border-radius:50%;margin-top:5px;flex-shrink:0;background:var(--blue);}
+.log-msg{font-size:12px;color:var(--text);line-height:1.5;}
+.log-msg b{color:var(--blue);}
+.score-display{font-family:"DM Mono",monospace;font-size:13px;font-weight:500;}
+.score-w{color:var(--green);}
+.score-l{color:var(--red);}
+.warn-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:16px 18px;margin-bottom:10px;box-shadow:0 1px 3px rgba(17,24,39,0.05);}
+.dark .warn-card{box-shadow:none;}
+.tier-icon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;font-size:10px;font-weight:900;font-family:"DM Mono",monospace;flex-shrink:0;}
+.brand-strip{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px dashed var(--border2);border-radius:var(--r2);background:linear-gradient(135deg,var(--bg2),var(--bg3));margin-bottom:12px;}
+.brand-strip img{height:44px;border-radius:10px;border:1px solid var(--border2);background:var(--bg3);padding:6px;object-fit:contain;}
+.login-card{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:var(--r2);border:1px solid var(--border);background:var(--bg2);box-shadow:0 6px 20px rgba(17,24,39,0.06);}
+.discord-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:10px;background:#5865f2;color:#fff;font-weight:800;border:none;cursor:pointer;box-shadow:0 8px 20px rgba(88,101,242,0.35);transition:transform 0.12s,box-shadow 0.12s;}
+.discord-btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(88,101,242,0.45);}
+.hero-banner{border-radius:16px;overflow:hidden;position:relative;margin-bottom:14px;border:1px solid var(--border2);background:var(--bg3);}
+.hero-banner img{width:100%;height:180px;object-fit:cover;display:block;filter:saturate(1.05);}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(120deg,rgba(0,0,0,0.45),rgba(0,0,0,0));}
+.hero-content{position:absolute;left:18px;bottom:16px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,0.45);}
+.hero-content h3{margin:0;font-size:18px;font-weight:900;letter-spacing:-0.3px;}
+.hero-content p{margin-top:4px;font-size:12px;opacity:0.9;}
+.banner-stack{margin-top:18px;display:grid;gap:14px;}
+.banner-card{border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--border2);box-shadow:0 10px 40px rgba(17,24,39,0.12);}
+.banner-card img{width:100%;height:auto;display:block;}
+.banner-caption{position:absolute;left:18px;bottom:16px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,0.45);}
+.banner-caption h3{margin:0;font-size:18px;font-weight:900;letter-spacing:-0.3px;}
+.banner-caption p{margin-top:4px;font-size:12px;opacity:0.9;}
+.rubric-pane{display:none;}
+.rubric-pane.active{display:block;}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid var(--border2);background:var(--bg3);}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:99px;}
+</style>
+</head>
+<body>
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <img src="smp logo.png" alt="SMP logo" style="width:42px;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,0.22)">
+      <div>
+        <div class="logo-text" style="display:flex;align-items:center;gap:6px;">SMP PvP <span class="badge b-blue" style="padding:2px 8px;font-size:10px;">Manager</span></div>
+        <div class="logo-sub">PvPTiers Network</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <div class="nav-item active" onclick="nav('dashboard',this)">
+    <div class="nav-icon">
+      <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="1.5" width="5" height="5" rx="1"/><rect x="8.5" y="1.5" width="5" height="5" rx="1"/><rect x="1.5" y="8.5" width="5" height="5" rx="1"/><rect x="8.5" y="8.5" width="5" height="5" rx="1"/></svg>
+    </div>Dashboard
+  </div>
+  <div class="nav-item" onclick="nav('stats',this)">
+    <div class="nav-icon">
+      <svg width="14" height="14" viewBox="0 0 15 15" fill="none"><rect x="1" y="9" width="3" height="5" rx="0.8" fill="currentColor" opacity="0.45"/><rect x="6" y="6" width="3" height="8" rx="0.8" fill="currentColor" opacity="0.7"/><rect x="11" y="2" width="3" height="12" rx="0.8" fill="currentColor"/></svg>
+    </div>Statistics
+  </div>
+
+  <div class="nav-section">HT3 System</div>
+  <div class="nav-item" onclick="nav('ht3-players',this)">
+    <div class="nav-icon">
+      <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="7.5" cy="4.5" r="2.5"/><path d="M2 13.5c0-3.038 2.462-5.5 5.5-5.5S13 10.462 13 13.5" stroke-linecap="round"/></svg>
+    </div>HT3 Players
+  </div>
+  <div class="nav-item" onclick="nav('ht3-fights',this)">
+    <div class="nav-icon">
+      <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M1.5 1.5l3.5 3.5M13.5 13.5l-3.5-3.5M1.5 13.5l3.5-3.5M13.5 1.5l-3.5 3.5"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+    </div>HT3 Fights
+  </div>
+  <div class="nav-item" onclick="nav('ht3-points',this)">
+    <div class="nav-icon">
+      <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="7.5" cy="7.5" r="5.5"/><path d="M7.5 4.5v1.2M7.5 9.3v1.2M5.5 6.2c.2-.9 1-1.7 2-1.7 1.2 0 2 .8 2 1.8 0 2-4 2-4 4 0 1 .8 1.7 2 1.7s2-.8 2-1.7" stroke-linecap="round"/></svg>
+    </div>Points Shop
+  </div>
+
+  <div class="nav-section">T2+ System</div>
+  <div class="nav-item" onclick="nav('t2-players',this)">
+    <div class="nav-icon">
+      <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="5" cy="4.5" r="2"/><circle cx="10.5" cy="4.5" r="2"/><path d="M1 13.5c0-2.21 1.79-4 4-4s4 1.79 4 4" stroke-linecap="round"/><path d="M10 9.7c.3-.1.65-.2 1-.2 2 0 3.5 1.4 3.5 3.5" stroke-linecap="round"/></svg>
+    </div>T2+ Players
+  </div>
+  <div class="nav-item" onclick="nav('t2-fights',this)">
+    <div class="nav-icon">
+      <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M1.5 1.5l3.5 3.5M13.5 13.5l-3.5-3.5M1.5 13.5l3.5-3.5M13.5 1.5l-3.5 3.5"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+    </div>T2 Fights
+  </div>
+  <div class="nav-item" onclick="nav('t2-warns',this)" id="nav-warns">
+    <div class="nav-icon">
+      <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M7.5 1.5L13.5 12.5H1.5L7.5 1.5Z" stroke-linejoin="round"/><path d="M7.5 6v3" stroke-linecap="round"/><circle cx="7.5" cy="10.5" r="0.65" fill="currentColor" stroke="none"/></svg>
+    </div>Warns
+    <span class="nav-badge" id="warns-badge" style="display:none">0</span>
+  </div>
+
+  <div class="nav-section">Docs</div>
+  <div class="nav-item" onclick="nav('rubrics',this)">
+    <div class="nav-icon">
+      <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="11" height="11" rx="1.5"/><path d="M4.5 4.5h6M4.5 7.5h6M4.5 10.5h4" stroke-linecap="round"/></svg>
+    </div>Rubrics
+  </div>
+
+  <div class="nav-section">System</div>
+  <div class="nav-item" onclick="nav('rewards',this)">
+    <div class="nav-icon">
+      <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M7.5 1.5l1.4 2.9 3.2.5-2.3 2.2.5 3.2-2.8-1.5-2.8 1.5.5-3.2-2.3-2.2 3.2-.5z" stroke-linejoin="round"/><path d="M5.5 14h4M7.5 10v4" stroke-linecap="round"/></svg>
+    </div>Rewards
+  </div>
+  <div class="nav-item" onclick="nav('logs',this)">
+    <div class="nav-icon">
+      <svg width="14" height="14" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="1.5" width="11" height="12" rx="1.5"/><path d="M5 5h5M5 7.5h5M5 10h3" stroke-linecap="round"/></svg>
+    </div>Audit Log
+  </div>
+
+  <div class="sidebar-footer">
+    <button class="theme-toggle" onclick="toggleDark()">
+      <svg id="theme-icon" width="14" height="14" viewBox="0 0 15 15" fill="none">
+        <path d="M7.5 1v1M7.5 13v1M1 7.5H2M13 7.5h1M3.05 3.05l.7.7M11.25 11.25l.7.7M3.05 11.95l.7-.7M11.25 3.75l.7-.7M7.5 5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <span id="theme-label">Dark mode</span>
+      <div class="toggle-track" id="toggle-track"><div class="toggle-thumb"></div></div>
+    </button>
+    <div style="margin-top:10px;font-size:11px;color:var(--sidebar-section);font-family:'DM Mono',monospace;letter-spacing:0.4px;">Made by TafeTawolf</div>
+  </div>
+</div>
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span id="page-breadcrumb" style="font-size:13px;color:var(--text2);">Dashboard</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="admin-chip">
+        <svg width="12" height="12" viewBox="0 0 15 15" fill="none"><path d="M7.5 1.5l1.5 3 3.5.5-2.5 2.5.6 3.5L7.5 9.5l-3.1 1.5.6-3.5L2.5 5l3.5-.5z" fill="currentColor"/></svg>
+        Admin Access
+      </div>
+      <div style="width:34px;height:34px;border-radius:10px;background:var(--bluedim2);display:flex;align-items:center;justify-content:center;border:1px solid var(--border2);">
+        <svg width="16" height="16" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="4.5" r="2.8" stroke="var(--blue)" stroke-width="1.3"/><path d="M1.5 13.5c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="var(--blue)" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ DASHBOARD ═══════════════════════════════ -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div><div class="page-title">Dashboard</div><div class="page-sub">System overview — all tiers</div></div>
+      <div class="header-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openModal('modal-add-player')">+ Player</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-log-fight')">
+          <svg width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M2 2l4 4M13 13l-4-4M2 13l4-4M13 2l-4 4" stroke="white" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Log Fight</button>
+      </div>
+    </div>
+
+    <!-- Brand strip removed as requested -->
+
+    <div class="stats-grid stats-grid-4" style="margin-bottom:16px;">
+      <div class="stat-card"><div class="stat-accent" style="background:var(--blue)"></div><div class="stat-label">TOTAL PLAYERS</div><div class="stat-val blue" id="d-total">0</div><div class="stat-foot">All tiers</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--amber)"></div><div class="stat-label">ACTIVE WARNS</div><div class="stat-val amber" id="d-warns">0</div><div class="stat-foot">T2+ system</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--green)"></div><div class="stat-label">FIGHTS LOGGED</div><div class="stat-val green" id="d-fights">0</div><div class="stat-foot">All time</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--red)"></div><div class="stat-label">NEAR DEMOTION</div><div class="stat-val red" id="d-demotion">0</div><div class="stat-foot">2–3 warns</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title" style="display:flex;align-items:center;gap:6px;"><svg width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M2 2l4 4M13 13l-4-4M2 13l4-4M13 2l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> Recent Fights</span><button class="btn btn-ghost btn-xs" onclick="nav('ht3-fights',null)">View all</button></div>
+        <div id="d-recent-fights"><div class="empty"><div class="empty-icon">⚔️</div><div class="empty-text">No fights yet</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title" style="display:flex;align-items:center;gap:6px;"><svg width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M7.5 1.5L13.5 12H1.5L7.5 1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M7.5 6v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="7.5" cy="10.5" r="0.7" fill="currentColor"/></svg> Active Warnings</span><button class="btn btn-ghost btn-xs" onclick="nav('t2-warns',null)">View all</button></div>
+        <div id="d-active-warns"><div class="empty"><div class="empty-icon" style="font-size:28px">⚠️</div><div class="empty-text">No warnings</div></div></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title" style="display:flex;align-items:center;gap:6px;"><svg width="13" height="13" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M7.5 4.5v6M5.5 6.5c0-1.1.9-2 2-2s2 .9 2 2c0 2-4 2-4 4 0 1.1.9 2 2 2s2-.9 2-2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg> HT3 Points Leaders</span></div>
+        <div id="d-points-leaders"><div class="empty"><div class="empty-icon" style="font-size:28px">🏆</div><div class="empty-text">No voluntary HT3s</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title" style="display:flex;align-items:center;gap:6px;"><svg width="13" height="13" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="4.5" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M2 13c0-3.038 2.462-5.5 5.5-5.5S13 9.962 13 13" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> Peak Tier Progress</span></div>
+        <div id="d-peak-progress"><div class="empty"><div class="empty-icon" style="font-size:28px">📈</div><div class="empty-text">No T2+ players</div></div></div>
+      </div>
+    </div>
+
+    <div class="banner-stack">
+      <div class="banner-card">
+        <img src="banner.webp" alt="Banner 1">
+        <div class="hero-overlay"></div>
+        <div class="banner-caption">
+          <h3>Stay Tiered. Stay Ready.</h3>
+          <p>SMP + PvPTiers oversight in one control room.</p>
+        </div>
+      </div>
+      <div class="banner-card">
+        <img src="banner2.webp" alt="Banner 2">
+        <div class="hero-overlay"></div>
+        <div class="banner-caption">
+          <h3>Live Events & Testing</h3>
+          <p>Keep HT3 and T2 pipelines moving without surprises.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ HT3 PLAYERS ═══════════════════════════════ -->
+  <div class="page" id="page-ht3-players">
+    <div class="page-header">
+      <div><div class="page-title">HT3 Players</div><div class="page-sub">Manage all HT3 testers</div></div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="openModal('modal-add-player')">+ Add HT3</button>
+      </div>
+    </div>
+    <div class="filters">
+      <input class="search" placeholder="Search IGN or Discord ID..." id="ht3-search" oninput="renderHT3Players()">
+      <select class="form-select" style="width:160px" id="ht3-filter" onchange="renderHT3Players()">
+        <option value="all">All types</option>
+        <option value="voluntary">Voluntary</option>
+        <option value="non-voluntary">Non-Voluntary</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr>
+        <th>PLAYER</th><th>DISCORD ID</th><th>TYPE</th><th>POINTS</th><th>W / L</th><th>STATUS</th><th>JOINED</th><th></th>
+      </tr></thead><tbody id="ht3-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ HT3 FIGHTS ═══════════════════════════════ -->
+  <div class="page" id="page-ht3-fights">
+    <div class="page-header">
+      <div><div class="page-title">HT3 Fights</div><div class="page-sub">All logged HT3 tests</div></div>
+      <button class="btn btn-primary" onclick="openModal('modal-log-fight')"><svg width="13" height="13" viewBox="0 0 15 15" fill="none"><path d="M2 2l4 4M13 13l-4-4M2 13l4-4M13 2l-4 4" stroke="white" stroke-width="1.4" stroke-linecap="round"/></svg> Log Fight</button>
+    </div>
+    <div class="stats-grid stats-grid-4" style="margin-bottom:16px;">
+      <div class="stat-card"><div class="stat-accent" style="background:var(--blue)"></div><div class="stat-label">TOTAL</div><div class="stat-val blue" id="hf-total">0</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--green)"></div><div class="stat-label">PASSES</div><div class="stat-val green" id="hf-pass">0</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--red)"></div><div class="stat-label">FAILS</div><div class="stat-val red" id="hf-fail">0</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--amber)"></div><div class="stat-label">PASS RATE</div><div class="stat-val amber" id="hf-rate">—</div></div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr>
+        <th>DATE</th><th>TESTER</th><th>LT3 PLAYER</th><th>SCORE</th><th>TYPE</th><th>RESULT</th><th>POINTS</th><th>NOTES</th>
+      </tr></thead><tbody id="ht3fights-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ HT3 POINTS SHOP ═══════════════════════════════ -->
+  <div class="page" id="page-ht3-points">
+    <div class="page-header">
+      <div><div class="page-title">Points Shop</div><div class="page-sub">Reward purchases for Voluntary HT3s</div></div>
+      <button class="btn btn-primary" onclick="openModal('modal-purchase')">+ Log Purchase</button>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">★ Available Rewards</span></div>
+        <div id="rewards-shop-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">◈ Purchase History</span></div>
+        <div id="purchase-history-list"><div class="empty"><div class="empty-icon">★</div><div class="empty-text">No purchases yet</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ T2 PLAYERS ═══════════════════════════════ -->
+  <div class="page" id="page-t2-players">
+    <div class="page-header">
+      <div><div class="page-title">T2+ Players</div><div class="page-sub">LT2, HT2, LT1, HT1 — warns, defenses, peak tier</div></div>
+      <button class="btn btn-primary" onclick="openModal('modal-add-t2')">+ Add Player</button>
+    </div>
+    <div class="filters">
+      <input class="search" placeholder="Search IGN..." id="t2-search" oninput="renderT2Players()">
+      <select class="form-select" style="width:140px" id="t2-tier-filter" onchange="renderT2Players()">
+        <option value="all">All tiers</option>
+        <option value="LT2">LT2</option>
+        <option value="HT2">HT2</option>
+        <option value="LT1">LT1</option>
+        <option value="HT1">HT1</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr>
+        <th>PLAYER</th><th>TIER</th><th>WARNS</th><th>PEND. WARNS</th><th>DEFENSES</th><th>DAYS HELD</th><th>PEAK STATUS</th><th>STATUS</th><th></th>
+      </tr></thead><tbody id="t2-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ T2 FIGHTS ═══════════════════════════════ -->
+  <div class="page" id="page-t2-fights">
+    <div class="page-header">
+      <div><div class="page-title">T2 Fights</div><div class="page-sub">All logged T2+ fights and assignments</div></div>
+      <button class="btn btn-primary" onclick="openModal('modal-log-t2fight')">⚡ Log Fight</button>
+    </div>
+    <div class="stats-grid stats-grid-4" style="margin-bottom:16px;">
+      <div class="stat-card"><div class="stat-accent" style="background:var(--blue)"></div><div class="stat-label">TOTAL</div><div class="stat-val blue" id="tf-total">0</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--green)"></div><div class="stat-label">PASSES</div><div class="stat-val green" id="tf-pass">0</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--red)"></div><div class="stat-label">FAILS</div><div class="stat-val red" id="tf-fail">0</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--amber)"></div><div class="stat-label">PASS RATE</div><div class="stat-val amber" id="tf-rate">—</div></div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr>
+        <th>DATE</th><th>HIGHER TIER</th><th>LOWER TIER</th><th>SCORE</th><th>TYPE</th><th>RESULT</th><th>WARN CHANGE</th><th>DEFENSE</th>
+      </tr></thead><tbody id="t2fights-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ T2 WARNS ═══════════════════════════════ -->
+  <div class="page" id="page-t2-warns">
+    <div class="page-header">
+      <div><div class="page-title">Warns</div><div class="page-sub">T2+ warn management — 3 warns = demotion</div></div>
+      <button class="btn btn-primary" onclick="openModal('modal-add-warn')">+ Add Warn</button>
+    </div>
+    <div id="warns-content"></div>
+  </div>
+
+  <!-- RUBRICS -->
+  <div class="page" id="page-rubrics">
+    <div class="page-header">
+      <div><div class="page-title">Rubrics</div><div class="page-sub">HT3 + T2 policy quick reference</div></div>
+    </div>
+    <div class="card" style="background:linear-gradient(120deg,rgba(88,101,242,0.12),rgba(45,116,212,0.08));border-color:var(--border2);">
+      <div class="tabs" id="rubric-tabs">
+        <div class="tab active" id="tab-ht3" onclick="switchRubric('ht3')">HT3 System</div>
+        <div class="tab" id="tab-t2" onclick="switchRubric('t2')">T2+ System</div>
+      </div>
+      <div id="rubric-ht3" class="rubric-pane active">
+        <div class="pill" style="margin-bottom:10px;">Last updated: Tue, Apr 1, 2025 2:00 AM</div>
+        <div class="alert alert-blue">Welcome to the official HT3 rubric! How to earn points, spend them, and expectations.</div>
+        <h4 style="font-size:15px;margin:10px 0 6px;">HT3 Types</h4>
+        <ul style="margin-left:16px;margin-bottom:10px;color:var(--text2);line-height:1.5;">
+          <li><b>Voluntary HT3</b>: Application based, assigned to most tests, earns points every fight, no punishment for losses, full reward shop access, priority tickets.</li>
+          <li><b>Non-Voluntary HT3</b>: Backup testers only when no voluntary is available, never forced, no punishment, can apply for Voluntary anytime.</li>
+        </ul>
+        <div class="alert alert-green">Didnâ€™t get approved? Reapply anytime; Non-Voluntary calls are a chance to prove yourself.</div>
+        <h4 style="font-size:15px;margin:12px 0 6px;">Spectator Rule</h4>
+        <p style="color:var(--text2);line-height:1.5;">Every HT3 fight needs a spectator or staff announcement before it starts. Recording is <b>not required for now</b>; focus on having a Tester+ or staff watching live.</p>
+        <ul style="margin-left:16px;color:var(--text2);line-height:1.5;margin-bottom:10px;">
+          <li>Before fight: Ping staff for a High Tests announcement. If none available, get a Tester+ to spectate.</li>
+          <li>After fight: Submit the result in a support ticket. Footage optional while recording rule is paused.</li>
+        </ul>
+        <h4 style="font-size:15px;margin:12px 0 6px;">FF Regulation (LT3 â†’ HT3)</h4>
+        <ul style="margin-left:16px;color:var(--text2);line-height:1.5;">
+          <li>FF on tied scores like 2-2 or 1-1: invalid.</li>
+          <li>FF on 3-3: counted (passing score met).</li>
+          <li>FF on 2-2 or lower: invalid (e.g., 2-1 FF invalidates).</li>
+          <li>FF with Testee at 3 rounds: counts regardless of HT3 score.</li>
+        </ul>
+        <h4 style="font-size:15px;margin:12px 0 6px;">Tests & Retests (HT3 fighting for LT2)</h4>
+        <ul style="margin-left:16px;color:var(--text2);line-height:1.5;">
+          <li>Score 3â€“4: fine, no retest.</li>
+          <li>Score 2â€“4 or lower: retest required.</li>
+          <li>Fail the retest: instant demotion.</li>
+        </ul>
+        <h4 style="font-size:15px;margin:12px 0 6px;">Points System (Voluntary HT3)</h4>
+        <ul style="margin-left:16px;color:var(--text2);line-height:1.5;">
+          <li>Win 4-0 or 4-1: +3 pts</li>
+          <li>Win 4-2: +2 pts</li>
+          <li>Win 4-3: +1 pt</li>
+          <li>Any loss: +0 pts</li>
+        </ul>
+        <p style="color:var(--text2);margin-bottom:8px;">Points only go up; spend them anytime in the Reward Shop.</p>
+        <h4 style="font-size:15px;margin:12px 0 6px;">Reward Shop</h4>
+        <ul style="margin-left:16px;color:var(--text2);line-height:1.5;margin-bottom:10px;">
+          <li>Poll Perms â€” 5 pts (3 months)</li>
+          <li>Embed Perms â€” 8 pts (3 months)</li>
+          <li>Head Emoji â€” 10 pts (3 months)</li>
+          <li>Custom Role â€” 15 pts (3 months)</li>
+          <li>Cooldown Reduce (âˆ’5 days) â€” 15 pts (1 month)</li>
+          <li>Custom Icon â€” 20 pts (3 months)</li>
+          <li>Priority in Events â€” 25 pts (forever)</li>
+          <li>Staff Event Access â€” 30 pts (event availability)</li>
+          <li>Discord Nitro â€” 500 pts</li>
+        </ul>
+        <div class="alert alert-amber">Perm abuse = removal with no refund; further punishment possible.</div>
+        <h4 style="font-size:15px;margin:12px 0 6px;">Demotion & Dodging</h4>
+        <ul style="margin-left:16px;color:var(--text2);line-height:1.5;">
+          <li>Instant demotion for dodging a fight or failing a post-loss retest.</li>
+          <li>Dodging includes missing deadlines, being seen PvPing while â€œunavailableâ€�, pausing to practice, no-shows, or unapproved FF.</li>
+          <li>Post-demotion cooldown: 30 days; Voluntary HT3s must reapply.</li>
+        </ul>
+        <h4 style="font-size:15px;margin:12px 0 6px;">Become a Voluntary HT3</h4>
+        <p style="color:var(--text2);">Open a ticket in request-support with your IGN. Staff handles the rest.</p>
+      </div>
+
+      <div id="rubric-t2" class="rubric-pane">
+        <div class="alert alert-blue">LT2+ Information â€” warns, defenses, peak tiers, assignments.</div>
+        <h4 style="font-size:15px;margin:10px 0 6px;">Warns & Defenses</h4>
+        <p style="color:var(--text2);line-height:1.5;">Warns for losses, removed by wins; 3 warns = demotion. Pending Warns only apply if opponent passes; can be cleared by wins before they land. Max 2 defenses from assigned tests.</p>
+        <h4 style="font-size:15px;margin:12px 0 6px;">Score Matrix (Higher vs Lower tier)</h4>
+        <ul style="margin-left:16px;color:var(--text2);line-height:1.5;">
+          <li>4-0 / 4-1 / 4-2: âˆ’1 Warn, +1 Defense</li>
+          <li>4-3: +1 Warn if fail</li>
+          <li>3-4: +2 Warn if fail</li>
+          <li>2-4: +1 Warn if pass | +2 Warn if fail</li>
+          <li>1-4 or 0-4: +2 Warn if pass or fail</li>
+        </ul>
+        <h4 style="font-size:15px;margin:12px 0 6px;">Same Tier (high vs high for promotion)</h4>
+        <ul style="margin-left:16px;color:var(--text2);line-height:1.5;">
+          <li>4-0 / 4-1: âˆ’2 Warn, +1 Defense</li>
+          <li>4-2: âˆ’1 Warn, +1 Defense</li>
+          <li>2-4: +1 Warn</li>
+          <li>1-4 or 0-4: +2 Warn</li>
+        </ul>
+        <div class="alert alert-amber">1 count of dodging = 3 warns.</div>
+        <h4 style="font-size:15px;margin:12px 0 6px;">Peak Tiers & Retirements</h4>
+        <p style="color:var(--text2);line-height:1.5;">Meet both defenses and days-held to lock a peak:</p>
+        <ul style="margin-left:16px;color:var(--text2);line-height:1.5;">
+          <li>LT2: 2D +30d | 1D +45d</li>
+          <li>HT2: 2D +30d | 1D +60d | 0D +90d</li>
+          <li>LT1 / HT1: 2D +30d | 1D +45d | 0D +65d</li>
+        </ul>
+        <p style="color:var(--text2);">Retirements only when off cooldown and unassigned; unretire after 30 days.</p>
+        <h4 style="font-size:15px;margin:12px 0 6px;">Assigned Tests (LT2+)</h4>
+        <ul style="margin-left:16px;color:var(--text2);line-height:1.5;">
+          <li>Schedule within 48h; finish ASAP or inform High Staff.</li>
+          <li>If away â‰¥1 week, declare in high-tier-absences or instant demotion.</li>
+          <li>No tierlist fights during declared absence.</li>
+        </ul>
+        <h4 style="font-size:15px;margin:12px 0 6px;">Dodging (examples)</h4>
+        <ul style="margin-left:16px;color:var(--text2);line-height:1.5;">
+          <li>Missing a deadline set by High Staff.</li>
+          <li>Seen PvPing while claiming unavailability.</li>
+          <li>Pausing a fight to practice.</li>
+          <li>No-show at scheduled time.</li>
+          <li>Forfeit without approval.</li>
+        </ul>
+        <div class="alert alert-green">Ideal opponent matrix for LT2â†’HT2 handled in the SMP PvP post (kept unchanged).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• REWARDS â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+
+  <!-- ═══════════════════════════════ REWARDS ═══════════════════════════════ -->
+  <div class="page" id="page-rewards">
+    <div class="page-header">
+      <div><div class="page-title">Rewards</div><div class="page-sub">Configure the HT3 reward shop</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">★ Shop Items</span></div>
+        <div id="rewards-config"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">◈ All Purchases</span></div>
+        <div id="all-purchases"><div class="empty"><div class="empty-icon">★</div><div class="empty-text">No purchases</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════ LOGS ═══════════════════════════════ -->
+  <div class="page" id="page-logs">
+    <div class="page-header">
+      <div><div class="page-title">Audit Log</div><div class="page-sub">Full system activity trail</div></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input class="search" id="logs-search" placeholder="Filter logs (IGN, action...)" oninput="renderLogs()" style="width:220px">
+        <span class="badge b-blue" id="logs-count">0 entries</span>
+        <button class="btn btn-danger btn-sm" onclick="if(confirm('Clear all logs?')){db.logs=[];save();renderLogs();}">Clear</button>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Audit Snapshot</span></div>
+        <div class="detail-row"><span>Total entries</span><span class="badge b-blue" id="logs-total">0</span></div>
+        <div class="detail-row"><span>Newest entry</span><span id="logs-latest" style="color:var(--text2);font-size:12px;">—</span></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Recent (top 5)</span></div>
+        <div id="logs-mini"><div class="empty"><div class="empty-text">No activity</div></div></div>
+      </div>
+    </div>
+    <div class="card"><div id="logs-list"><div class="empty"><div class="empty-icon">≡</div><div class="empty-text">No activity yet</div></div></div></div>
+  </div>
+
+  <!-- ═══════════════════════════════ STATS ═══════════════════════════════ -->
+  <div class="page" id="page-stats">
+    <div class="page-header">
+      <div><div class="page-title">Statistics</div><div class="page-sub">System-wide performance overview</div></div>
+    </div>
+    <div class="stats-grid stats-grid-4">
+      <div class="stat-card"><div class="stat-accent" style="background:var(--green)"></div><div class="stat-label">HT3 PASS RATE</div><div class="stat-val green" id="s-ht3pass">—</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--blue)"></div><div class="stat-label">T2 PASS RATE</div><div class="stat-val blue" id="s-t2pass">—</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--amber)"></div><div class="stat-label">AVG HT3 POINTS</div><div class="stat-val amber" id="s-avgpts">—</div></div>
+      <div class="stat-card"><div class="stat-accent" style="background:var(--red)"></div><div class="stat-label">PLAYERS AT RISK</div><div class="stat-val red" id="s-risk">0</div></div>
+    </div>
+    <div class="grid-2" style="margin-top:16px;">
+      <div class="card">
+        <div class="card-header"><span class="card-title">HT3 Pass / Fail Breakdown</span></div>
+        <div id="s-ht3-breakdown"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Points Leaderboard</span></div>
+        <div id="s-leaderboard"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- ═══════════════════ MODALS ═══════════════════ -->
+
+<!-- Add HT3 Player -->
+  <div class="modal-bg" id="modal-add-player">
+  <div class="modal">
+    <div class="modal-title">Add HT3 Player</div>
+    <div class="form-group">
+      <label class="form-label">IGN</label>
+      <input class="form-input" id="ap-ign" placeholder="MinecraftUsername" style="width:100%;" onblur="lookupIGN('ap-ign','ap-mc-profile')" oninput="lookupIGN('ap-ign','ap-mc-profile')">
+    </div>
+    <div id="ap-mc-profile"></div>
+    <div class="form-group"><label class="form-label">Discord ID</label><input class="form-input" id="ap-discord" placeholder="123456789012345678"></div>
+    <div class="form-group"><label class="form-label">Type</label>
+      <select class="form-select" id="ap-type">
+        <option value="voluntary">Voluntary HT3</option>
+        <option value="non-voluntary">Non-Voluntary HT3</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-player')">Cancel</button>
+      <button class="btn btn-primary" onclick="addHT3Player()">Add Player</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add T2 Player -->
+<div class="modal-bg" id="modal-add-t2">
+  <div class="modal">
+    <div class="modal-title">Add T2+ Player</div>
+  <div class="form-group">
+    <label class="form-label">IGN</label>
+    <input class="form-input" id="t2-ign" placeholder="MinecraftUsername" style="width:100%;" onblur="lookupIGN('t2-ign','t2-mc-profile')" oninput="lookupIGN('t2-ign','t2-mc-profile')">
+  </div>
+  <div id="t2-mc-profile"></div>
+    <div class="form-row">
+      <div class="form-group" style="display:none"><input id="t2-ign-hidden"></div>
+      <div class="form-group"><label class="form-label">Discord ID</label><input class="form-input" id="t2-discord" placeholder="Discord ID"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Tier</label>
+        <select class="form-select" id="t2-tier">
+          <option value="LT2">LT2</option><option value="HT2">HT2</option>
+          <option value="LT1">LT1</option><option value="HT1">HT1</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Days Held</label><input class="form-input" id="t2-days" type="number" value="0" min="0"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Warns (0–3)</label><input class="form-input" id="t2-warns" type="number" value="0" min="0" max="3"></div>
+      <div class="form-group"><label class="form-label">Defenses (0–2)</label><input class="form-input" id="t2-def" type="number" value="0" min="0" max="2"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-t2')">Cancel</button>
+      <button class="btn btn-primary" onclick="addT2Player()">Add Player</button>
+    </div>
+  </div>
+</div>
+
+<!-- Log HT3 Fight -->
+<div class="modal-bg" id="modal-log-fight">
+  <div class="modal">
+    <div class="modal-title">Log HT3 Fight</div>
+    <div class="form-group"><label class="form-label">HT3 Tester</label><select class="form-select" id="lf-tester"></select></div>
+    <div class="form-group"><label class="form-label">LT3 Player IGN</label><input class="form-input" id="lf-lt3" placeholder="LT3 player IGN"></div>
+    <div class="form-group"><label class="form-label">Fight Type</label>
+      <select class="form-select" id="lf-type">
+        <option value="ht3vslt3">HT3 vs LT3 (test)</option>
+        <option value="ht3vsht3">HT3 vs HT3</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">HT3 Score (rounds won)</label><input class="form-input" id="lf-s1" type="number" min="0" max="4" placeholder="0–4"></div>
+      <div class="form-group"><label class="form-label">Opponent Score</label><input class="form-input" id="lf-s2" type="number" min="0" max="4" placeholder="0–4"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes (optional)</label><input class="form-input" id="lf-notes" placeholder="Any extra info..."></div>
+    <div id="lf-preview" class="alert alert-blue" style="display:none"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-log-fight')">Cancel</button>
+      <button class="btn btn-primary" onclick="logHT3Fight()">Log Fight</button>
+    </div>
+  </div>
+</div>
+
+<!-- Log T2 Fight -->
+<div class="modal-bg" id="modal-log-t2fight">
+  <div class="modal modal-lg">
+    <div class="modal-title">Log T2 Fight</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Higher Tier Player</label><select class="form-select" id="t2f-higher"></select></div>
+      <div class="form-group"><label class="form-label">Lower Tier / Challenger</label><input class="form-input" id="t2f-lower" placeholder="IGN of challenger"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Fight Category</label>
+      <select class="form-select" id="t2f-cat">
+        <option value="higher-vs-lower">Higher Tier vs Lower Tier</option>
+        <option value="same-tier">Same Tier Fight (going for higher)</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Higher Player Score</label><input class="form-input" id="t2f-s1" type="number" min="0" max="4" placeholder="0–4"></div>
+      <div class="form-group"><label class="form-label">Challenger Score</label><input class="form-input" id="t2f-s2" type="number" min="0" max="4" placeholder="0–4"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Outcome</label>
+      <select class="form-select" id="t2f-outcome">
+        <option value="pass">Challenger Passed</option>
+        <option value="fail">Challenger Failed</option>
+      </select>
+    </div>
+    <div id="t2f-preview" class="alert alert-blue" style="margin-top:12px;display:none"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-log-t2fight')">Cancel</button>
+      <button class="btn btn-primary" onclick="logT2Fight()">Log Fight</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Warn -->
+<div class="modal-bg" id="modal-add-warn">
+  <div class="modal">
+    <div class="modal-title">Add Warn</div>
+    <div class="form-group"><label class="form-label">Player</label><select class="form-select" id="aw-player"></select></div>
+    <div class="form-group"><label class="form-label">Warn Type</label>
+      <select class="form-select" id="aw-type">
+        <option value="normal">Normal Warn</option>
+        <option value="pending">Pending Warn</option>
+        <option value="remove">Remove Warn</option>
+        <option value="dodge">Dodging (3 warns)</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Reason</label><input class="form-input" id="aw-reason" placeholder="Reason for warn..."></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-warn')">Cancel</button>
+      <button class="btn btn-danger" onclick="addWarn()">Add Warn</button>
+    </div>
+  </div>
+</div>
+
+<!-- Purchase -->
+<div class="modal-bg" id="modal-purchase">
+  <div class="modal">
+    <div class="modal-title">Log Reward Purchase</div>
+    <div class="form-group"><label class="form-label">Player</label><select class="form-select" id="pu-player"></select></div>
+    <div class="form-group"><label class="form-label">Reward</label><select class="form-select" id="pu-reward"></select></div>
+    <div id="pu-info" class="alert alert-blue" style="margin-top:8px;display:none"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-purchase')">Cancel</button>
+      <button class="btn btn-primary" onclick="logPurchase()">Confirm Purchase</button>
+    </div>
+  </div>
+</div>
+
+<!-- Player Detail -->
+<div class="modal-bg" id="modal-player-detail">
+  <div class="modal modal-lg">
+    <div class="modal-title" id="pd-title">Player</div>
+    <div id="pd-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-sm" id="pd-delete">Delete</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-player-detail')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- T2 Player Detail -->
+<div class="modal-bg" id="modal-t2-detail">
+  <div class="modal modal-lg">
+    <div class="modal-title" id="t2d-title">Player</div>
+    <div id="t2d-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger btn-sm" id="t2d-delete">Delete</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-t2-detail')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════ DATABASE ═══════════════════
+const STORAGE_KEY = 'pvp-manager-db';
+let db = {
+  ht3Players: [],
+  t2Players: [],
+  ht3Fights: [],
+  t2Fights: [],
+  purchases: [],
+  logs: [],
+};
+
+const rewards = [
+  {id:'poll',name:'Poll Perms',cost:5,icon:'🗳',desc:'3 months'},
+  {id:'embed',name:'Embed Perms',cost:8,icon:'📝',desc:'3 months'},
+  {id:'emoji',name:'Head Emoji',cost:10,icon:'👑',desc:'3 months'},
+  {id:'role',name:'Custom Role',cost:15,icon:'🎨',desc:'3 months'},
+  {id:'icon',name:'Custom Icon',cost:20,icon:'🖼',desc:'3 months'},
+  {id:'priority',name:'Priority Events',cost:25,icon:'⚡',desc:'Permanent'},
+  {id:'staff_event',name:'Staff Event Access',cost:30,icon:'🎟',desc:'Per event'},
+  {id:'nitro',name:'Discord Nitro',cost:500,icon:'💎',desc:'Good luck 👀'},
+];
+
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}
+function load(){const d=localStorage.getItem(STORAGE_KEY);if(d)db=JSON.parse(d);}
+
+function log(msg,type='action'){
+  db.logs.unshift({msg,type,time:new Date().toISOString()});
+  if(db.logs.length>300)db.logs=db.logs.slice(0,300);
+  save();renderLogs();
+}
+
+// ═══════════════════ NAV ═══════════════════
+function nav(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(el)el.classList.add('active');
+  else{
+    document.querySelectorAll('.nav-item').forEach(n=>{
+      if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+page+"'"))n.classList.add('active');
+    });
+  }
+  const titles={'dashboard':'Dashboard','ht3-players':'HT3 Players','ht3-fights':'HT3 Fights','ht3-points':'Points Shop','t2-players':'T2+ Players','t2-fights':'T2 Fights','t2-warns':'Warns','rubrics':'Rubrics','rewards':'Rewards','logs':'Audit Log','stats':'Statistics'};
+  document.getElementById('page-breadcrumb').textContent=titles[page]||page;
+  renderAll();
+}
+
+// ═══════════════════ MODALS ═══════════════════
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='modal-log-fight')populateHT3Select();
+  if(id==='modal-log-t2fight')populateT2FightSelects();
+  if(id==='modal-add-warn'){populateWarnSelect();}
+  if(id==='modal-purchase'){populatePurchaseModal();}
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// ═══════════════════ HELPERS ═══════════════════
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function pts(p){return typeof p.points==='number'?p.points:0;}
+function fmtDate(iso){return new Date(iso).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});}
+function fmtTime(iso){return new Date(iso).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
+
+function tierBadge(tier){
+  const map={HT3:'b-blue',LT2:'b-green',HT2:'b-amber',LT1:'b-purple',HT1:'b-teal'};
+  return `<span class="badge ${map[tier]||'b-gray'}">${tier}</span>`;
+}
+
+function switchRubric(which){
+  document.querySelectorAll('#rubric-tabs .tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.rubric-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+which).classList.add('active');
+  document.getElementById('rubric-'+which).classList.add('active');
+}
+
+function warnColor(w){if(w>=3)return 'var(--red)';if(w>=2)return 'var(--amber)';if(w>=1)return 'var(--blue2)';return 'var(--text3)';}
+function warnBadge(w,pending){
+  const c=w>=3?'b-red':w>=2?'b-amber':'b-blue';
+  return `<span class="badge ${c}">${w}/3${pending>0?` (+${pending}p)`:''}</span>`;
+}
+
+// ═══════════════════ HT3 POINTS CALC ═══════════════════
+function calcHT3Points(s1,s2,type){
+  if(s1<s2)return 0;
+  if(type==='ht3vsht3'){
+    if(s2<=1)return 3;if(s2===2)return 2;return 1;
+  }else{
+    if(s2<=1)return 2;if(s2===2)return 1;return 1;
+  }
+}
+
+// ═══════════════════ T2 WARNS CALC ═══════════════════
+function calcT2WarnChange(s1,s2,cat,outcome){
+  // s1 = higher player score, s2 = challenger score
+  const ht3wins=s1>s2;
+  if(cat==='higher-vs-lower'){
+    if(ht3wins){
+      // 4-0,4-1,4-2: -1W +1D; 4-3: no change
+      if(s2<=2)return{warns:-1,defense:1,label:'-1W +1D'};
+      return{warns:0,defense:0,label:'N/A'};
+    }else{
+      // 3-4: +2W if fail; 2-4: +1W pass / +2W fail; 1-4,0-4: +2W pass / +2W fail
+      if(s1===3)return{warns:outcome==='fail'?2:0,defense:0,label:outcome==='fail'?'+2W (fail)':'N/A'};
+      if(s1===2)return{warns:outcome==='pass'?1:2,defense:0,label:outcome==='pass'?'+1W (pass)':'+2W (fail)'};
+      return{warns:2,defense:0,label:'+2W'};
+    }
+  }else{
+    // same tier
+    if(ht3wins){
+      if(s2<=1)return{warns:-2,defense:1,label:'-2W +1D'};
+      if(s2===2)return{warns:-1,defense:1,label:'-1W +1D'};
+      return{warns:0,defense:0,label:'N/A'};
+    }else{
+      if(s1===3)return{warns:0,defense:0,label:'N/A'};
+      if(s1===2)return{warns:1,defense:0,label:'+1W'};
+      return{warns:2,defense:0,label:'+2W'};
+    }
+  }
+}
+
+// ═══════════════════ PEAK TIER REQS ═══════════════════
+function peakReqs(tier){
+  if(tier==='LT2')return[{d:2,days:30},{d:1,days:45}];
+  if(tier==='HT2')return[{d:2,days:30},{d:1,days:60},{d:0,days:90}];
+  return[{d:2,days:30},{d:1,days:45},{d:0,days:65}];
+}
+function peakStatus(p){
+  const reqs=peakReqs(p.tier);
+  for(const r of reqs){
+    if(p.defenses>=r.d&&p.daysHeld>=r.days)return{met:true,req:r};
+  }
+  const applicable=reqs.filter(r=>p.defenses>=r.d);
+  if(!applicable.length)return{met:false,req:reqs[reqs.length-1],progress:0};
+  const r=applicable[0];
+  return{met:false,req:r,progress:Math.min(100,Math.round(p.daysHeld/r.days*100))};
+}
+
+
+// ── MC SKIN LOOKUP ──
+async function lookupIGN(inputId, profileId){
+  const ign=document.getElementById(inputId).value.trim();
+  const el=document.getElementById(profileId);
+  if(!ign){el.innerHTML='';el.dataset.uuid='';el.dataset.uuidRaw='';el.dataset.realIgn='';return;}
+  el.innerHTML='<div style="color:var(--text3);font-size:12px;padding:8px 0">Looking up '+ign+'...</div>';
+  try{
+    const r=await fetch(`https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(ign)}`);
+    if(!r.ok)throw new Error('nf');
+    const d=await r.json();
+    const uuidRaw=d.id;
+    const uuidFmt=uuidRaw.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,'$1-$2-$3-$4-$5');
+    const skinUrl='https://mc-heads.net/avatar/'+uuidRaw+'/64';
+    el.innerHTML=`<div style="display:flex;gap:12px;align-items:center;background:var(--bg3);border-radius:var(--r2);padding:12px;border:1px solid var(--border);margin-bottom:10px;">
+      <img src="${skinUrl}" style="width:56px;height:56px;border-radius:8px;image-rendering:pixelated;border:2px solid var(--border2);" onerror="this.src='https://mc-heads.net/avatar/steve/56'">
+      <div>
+        <div style="font-size:16px;font-weight:900">${d.name}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-top:2px;word-break:break-all">${uuidFmt}</div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <a href="https://namemc.com/profile/${uuidRaw}" target="_blank" style="font-size:11px;color:var(--blue);text-decoration:none;background:var(--bluedim);padding:2px 8px;border-radius:99px;border:1px solid var(--border2);font-weight:600">NameMC</a>
+          <a href="https://laby.net/@${d.name}" target="_blank" style="font-size:11px;color:var(--blue);text-decoration:none;background:var(--bluedim);padding:2px 8px;border-radius:99px;border:1px solid var(--border2);font-weight:600">Laby.net</a>
+        </div>
+      </div>
+    </div>`;
+    el.dataset.uuid=uuidFmt;
+    el.dataset.uuidRaw=uuidRaw;
+    el.dataset.realIgn=d.name;
+  }catch(e){
+    el.innerHTML='<div style="color:var(--red);font-size:12px;padding:6px 0">Speler niet gevonden.</div>';
+    el.dataset.uuid='';el.dataset.uuidRaw='';el.dataset.realIgn='';
+  }
+}
+// ═══════════════════ ADD PLAYERS ═══════════════════
+function addHT3Player(){
+  const ign=document.getElementById('ap-ign').value.trim();
+  const discord=document.getElementById('ap-discord').value.trim();
+  const type=document.getElementById('ap-type').value;
+  const profEl=document.getElementById('ap-mc-profile');
+  const uuid=profEl?.dataset?.uuid||'';
+  const uuidRaw=profEl?.dataset?.uuidRaw||'';
+  const realIgn=profEl?.dataset?.realIgn||ign;
+  if(!ign||!discord)return alert('IGN and Discord ID required.');
+  const p={id:uid(),ign:realIgn||ign,discord,uuid,uuidRaw,type,points:0,wins:0,losses:0,fights:0,joined:new Date().toISOString()};
+  db.ht3Players.push(p);save();
+  log(`Added HT3 player <b>${ign}</b> as ${type}`);
+  closeModal('modal-add-player');
+  ['ap-ign','ap-discord','ap-uuid'].forEach(i=>document.getElementById(i).value='');
+  renderAll();
+}
+
+function addT2Player(){
+  const ign=document.getElementById('t2-ign').value.trim();
+  const discord=document.getElementById('t2-discord').value.trim();
+  const tier=document.getElementById('t2-tier').value;
+  const daysHeld=parseInt(document.getElementById('t2-days').value)||0;
+  const warns=Math.min(3,parseInt((document.getElementById('t2-warns-input')||document.getElementById('t2-warns'))?.value)||0);
+  const defenses=Math.min(2,parseInt(document.getElementById('t2-def').value)||0);
+  const profEl=document.getElementById('t2-mc-profile');
+  const uuid=profEl?.dataset?.uuid||'';
+  const uuidRaw=profEl?.dataset?.uuidRaw||'';
+  const realIgn=profEl?.dataset?.realIgn||ign;
+  if(!ign)return alert('IGN required.');
+  const p={id:uid(),ign:realIgn||ign,discord,tier,uuid,uuidRaw,warns,pendingWarns:0,defenses,daysHeld,retired:false,joined:new Date().toISOString()};
+  db.t2Players.push(p);save();
+  log(`Added T2 player <b>${ign}</b> as ${tier}`);
+  closeModal('modal-add-t2');
+  renderAll();
+}
+
+// ═══════════════════ POPULATE SELECTS ═══════════════════
+function populateHT3Select(){
+  const s=document.getElementById('lf-tester');
+  s.innerHTML=db.ht3Players.length?db.ht3Players.map(p=>`<option value="${p.id}">${p.ign} (${p.type}) — ${pts(p)} pts</option>`).join(''):'<option>No HT3 players added</option>';
+}
+function populateT2FightSelects(){
+  const s=document.getElementById('t2f-higher');
+  s.innerHTML=db.t2Players.length?db.t2Players.map(p=>`<option value="${p.id}">${p.ign} (${p.tier})</option>`).join(''):'<option>No T2 players added</option>';
+}
+function populateWarnSelect(){
+  const s=document.getElementById('aw-player');
+  s.innerHTML=db.t2Players.length?db.t2Players.map(p=>`<option value="${p.id}">${p.ign} (${p.tier}) — ${p.warns}/3 warns</option>`).join(''):'<option>No T2 players</option>';
+}
+function populatePurchaseModal(){
+  const ps=document.getElementById('pu-player');
+  const vol=db.ht3Players.filter(p=>p.type==='voluntary');
+  ps.innerHTML=vol.length?vol.map(p=>`<option value="${p.id}">${p.ign} — ${pts(p)} pts</option>`).join(''):'<option>No voluntary HT3s</option>';
+  const ri=document.getElementById('pu-reward');
+  ri.innerHTML=rewards.map(r=>`<option value="${r.id}">${r.icon} ${r.name} — ${r.cost} pts</option>`).join('');
+  updatePurchaseInfo();
+}
+function updatePurchaseInfo(){
+  const pid=document.getElementById('pu-player')?.value;
+  const rid=document.getElementById('pu-reward')?.value;
+  const p=db.ht3Players.find(x=>x.id===pid);
+  const r=rewards.find(x=>x.id===rid);
+  const el=document.getElementById('pu-info');
+  if(!p||!r){if(el)el.style.display='none';return;}
+  if(el){
+    el.style.display='block';
+    el.className=pts(p)>=r.cost?'alert alert-green':'alert alert-red';
+    el.textContent=pts(p)>=r.cost?`✓ ${p.ign} has ${pts(p)} pts — enough for ${r.name} (${r.cost} pts)`:`✗ ${p.ign} only has ${pts(p)} pts — needs ${r.cost-pts(p)} more`;
+  }
+}
+document.getElementById('pu-player')?.addEventListener('change',updatePurchaseInfo);
+document.getElementById('pu-reward')?.addEventListener('change',updatePurchaseInfo);
+
+// ═══════════════════ LOG HT3 FIGHT ═══════════════════
+function logHT3Fight(){
+  const testerid=document.getElementById('lf-tester').value;
+  const lt3=document.getElementById('lf-lt3').value.trim();
+  const type=document.getElementById('lf-type').value;
+  const s1=parseInt(document.getElementById('lf-s1').value);
+  const s2=parseInt(document.getElementById('lf-s2').value);
+  const notes=document.getElementById('lf-notes').value.trim();
+  if(!lt3||isNaN(s1)||isNaN(s2))return alert('Fill in all fields.');
+  if(s1<0||s1>4||s2<0||s2>4)return alert('Scores 0–4 only.');
+  const tester=db.ht3Players.find(p=>p.id===testerid);
+  if(!tester)return alert('Select a tester.');
+  const ht3wins=s1>s2;
+  const result=ht3wins?'fail':'pass'; // ht3 wins = lt3 fails
+  const earnedPts=tester.type==='voluntary'&&ht3wins?calcHT3Points(s1,s2,type):0;
+  const fight={id:uid(),testerId:testerid,testerIgn:tester.ign,lt3,type,s1,s2,result,pts:earnedPts,notes,date:new Date().toISOString()};
+  db.ht3Fights.unshift(fight);
+  tester.fights=(tester.fights||0)+1;
+  if(ht3wins)tester.wins=(tester.wins||0)+1;else tester.losses=(tester.losses||0)+1;
+  if(tester.type==='voluntary')tester.points=Math.max(0,pts(tester)+earnedPts);
+  save();
+  log(`HT3 fight: <b>${tester.ign}</b> vs ${lt3} — ${s1}–${s2} (LT3 ${result==='pass'?'✅ passed':'❌ failed'})${earnedPts>0?' +'+earnedPts+' pts':''}`);
+  closeModal('modal-log-fight');
+  ['lf-lt3','lf-s1','lf-s2','lf-notes'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('lf-preview').style.display='none';
+  renderAll();
+}
+
+// ═══════════════════ LOG T2 FIGHT ═══════════════════
+function logT2Fight(){
+  const hid=document.getElementById('t2f-higher').value;
+  const lower=document.getElementById('t2f-lower').value.trim();
+  const cat=document.getElementById('t2f-cat').value;
+  const s1=parseInt(document.getElementById('t2f-s1').value);
+  const s2=parseInt(document.getElementById('t2f-s2').value);
+  const outcome=document.getElementById('t2f-outcome').value;
+  if(!lower||isNaN(s1)||isNaN(s2))return alert('Fill in all fields.');
+  const higher=db.t2Players.find(p=>p.id===hid);
+  if(!higher)return alert('Select a player.');
+  const change=calcT2WarnChange(s1,s2,cat,outcome);
+  const fight={id:uid(),higherId:hid,higherIgn:higher.ign,lowerIgn:lower,cat,s1,s2,outcome,warnChange:change.warns,defense:change.defense,warnLabel:change.label,date:new Date().toISOString()};
+  db.t2Fights.unshift(fight);
+  higher.warns=Math.max(0,Math.min(3,(higher.warns||0)+change.warns));
+  higher.defenses=Math.min(2,(higher.defenses||0)+(change.defense||0));
+  save();
+  log(`T2 fight: <b>${higher.ign}</b> vs ${lower} — ${s1}–${s2} — ${change.label}`);
+  closeModal('modal-log-t2fight');
+  renderAll();
+}
+
+// ═══════════════════ ADD WARN ═══════════════════
+function addWarn(){
+  const pid=document.getElementById('aw-player').value;
+  const type=document.getElementById('aw-type').value;
+  const reason=document.getElementById('aw-reason').value.trim();
+  const p=db.t2Players.find(x=>x.id===pid);
+  if(!p)return;
+  if(type==='normal'){p.warns=Math.min(3,(p.warns||0)+1);log(`Warn added to <b>${p.ign}</b> (${p.warns}/3) — ${reason||'no reason'}`);}
+  else if(type==='pending'){p.pendingWarns=(p.pendingWarns||0)+1;log(`Pending warn added to <b>${p.ign}</b> — ${reason||'no reason'}`);}
+  else if(type==='remove'){p.warns=Math.max(0,(p.warns||0)-1);log(`Warn removed from <b>${p.ign}</b> (${p.warns}/3) — ${reason||'no reason'}`);}
+  else if(type==='dodge'){p.warns=Math.min(3,(p.warns||0)+3);log(`Dodging: 3 warns added to <b>${p.ign}</b> — ${reason||'no reason'}`);}
+  save();closeModal('modal-add-warn');renderAll();
+}
+
+// ═══════════════════ PURCHASE ═══════════════════
+function logPurchase(){
+  const pid=document.getElementById('pu-player').value;
+  const rid=document.getElementById('pu-reward').value;
+  const p=db.ht3Players.find(x=>x.id===pid);
+  const r=rewards.find(x=>x.id===rid);
+  if(!p||!r)return;
+  if(pts(p)<r.cost)return alert(`Not enough points! ${p.ign} has ${pts(p)}, needs ${r.cost}.`);
+  p.points=pts(p)-r.cost;
+  db.purchases.unshift({id:uid(),playerId:pid,playerIgn:p.ign,rewardId:rid,rewardName:r.name,cost:r.cost,date:new Date().toISOString()});
+  save();log(`<b>${p.ign}</b> bought ${r.icon} ${r.name} for ${r.cost} pts`);
+  closeModal('modal-purchase');renderAll();
+}
+
+// ═══════════════════ PLAYER DETAIL ═══════════════════
+function openHT3Detail(id){
+  const p=db.ht3Players.find(x=>x.id===id);
+  if(!p)return;
+  const pFights=db.ht3Fights.filter(f=>f.testerId===id);
+  const pPurch=db.purchases.filter(x=>x.playerId===id);
+  const games=(p.wins||0)+(p.losses||0);
+  const wr=games?Math.round((p.wins||0)/games*100):0;
+  const skinKey=p.uuidRaw||p.uuid||p.ign;
+  const skinUrl=`https://mc-heads.net/body/${encodeURIComponent(skinKey)}`;
+  const headUrl=`https://mc-heads.net/avatar/${encodeURIComponent(skinKey)}/48`;
+  const nameMc=`https://namemc.com/profile/${encodeURIComponent(skinKey)}`;
+  document.getElementById('pd-title').textContent=p.ign;
+  document.getElementById('pd-body').innerHTML=`
+    <div style="display:flex;gap:14px;margin-bottom:14px;align-items:flex-start;flex-wrap:wrap;">
+      <img src="${skinUrl}" alt="Skin" style="width:180px;height:240px;object-fit:contain;image-rendering:pixelated;border-radius:12px;border:1px solid var(--border2);background:var(--bg3);" onerror="this.src='https://mc-heads.net/body/steve'">
+      <div style="flex:1;min-width:220px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+        <div><div class="form-label">Discord ID</div><div class="td-mono" style="color:var(--text)">${p.discord||'—'}</div></div>
+        <div><div class="form-label">Type</div>${tierBadge('HT3')} <span class="badge ${p.type==='voluntary'?'b-green':'b-purple'}">${p.type}</span></div>
+        <div><div class="form-label">Points</div><div style="font-size:24px;font-weight:900;color:var(--blue)">${pts(p)}</div></div>
+        <div><div class="form-label">Record</div><span style="color:var(--green)">${p.wins||0}W</span> / <span style="color:var(--red)">${p.losses||0}L</span> <span class="badge b-gray" style="margin-left:6px;">${wr}% WR</span></div>
+        <div><div class="form-label">UUID</div><div class="td-mono" style="word-break:break-all">${p.uuid||p.uuidRaw||'—'}</div></div>
+        <div><div class="form-label">NameMC</div><a href="${nameMc}" target="_blank" style="font-size:12px;color:var(--blue);text-decoration:none;">View profile</a></div>
+      </div>
+    </div>
+    <div class="form-label" style="margin-bottom:8px;">Recent Fights</div>
+    ${pFights.slice(0,6).map(f=>`
+      <div class="detail-row">
+        <span style="font-size:12px;">vs <b>${f.lt3}</b></span>
+        <span class="score-display"><span class="score-w">${f.s1}</span>–<span class="score-l">${f.s2}</span></span>
+        <span class="badge ${f.result==='pass'?'b-green':'b-red'}">${f.result==='pass'?'✓ pass':'✗ fail'}</span>
+        <span style="color:${f.pts>0?'var(--green)':'var(--text3)'};font-family:'DM Mono',monospace;font-size:11px;">${f.pts>0?'+'+f.pts+' pts':'—'}</span>
+        <span class="td-mono">${fmtDate(f.date)}</span>
+      </div>`).join('')||'<div style="color:var(--text3);font-size:12px;padding:8px 0">No fights yet</div>'}
+    ${pPurch.length?`<div class="form-label" style="margin:16px 0 8px">Purchases</div>${pPurch.map(x=>`<div class="detail-row"><span>${x.rewardName}</span><span style="color:var(--amber);font-family:'DM Mono',monospace">-${x.cost} pts</span><span class="td-mono">${fmtDate(x.date)}</span></div>`).join('')}`:''}
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="form-label" style="margin:0">Adjust points:</span>
+      <input class="form-input" id="adj-pts" type="number" placeholder="±pts" style="width:90px">
+      <button class="btn btn-ghost btn-sm" onclick="adjustPoints('${id}')">Apply</button>
+    </div>
+  `;
+  document.getElementById('pd-delete').onclick=()=>{if(confirm('Delete '+p.ign+'?')){db.ht3Players=db.ht3Players.filter(x=>x.id!==id);save();log(`Deleted HT3 player <b>${p.ign}</b>`);closeModal('modal-player-detail');renderAll();}};
+  openModal('modal-player-detail');
+}
+
+function openT2Detail(id){
+  const p=db.t2Players.find(x=>x.id===id);
+  if(!p)return;
+  const pFights=db.t2Fights.filter(f=>f.higherId===id);
+  const ps=peakStatus(p);
+  const games=p.fights||0;
+  const wr=games?Math.round((p.wins||0)/games*100):0;
+  const skinKey=p.uuidRaw||p.uuid||p.ign;
+  const skinUrl=`https://mc-heads.net/body/${encodeURIComponent(skinKey)}/320`;
+  const headUrl=`https://mc-heads.net/avatar/${encodeURIComponent(skinKey)}/48`;
+  const nameMc=`https://namemc.com/profile/${encodeURIComponent(skinKey)}`;
+  document.getElementById('t2d-title').textContent=p.ign+' — '+p.tier;
+  document.getElementById('t2d-body').innerHTML=`
+    <div style="display:flex;gap:14px;margin-bottom:14px;align-items:flex-start;flex-wrap:wrap;">
+      <img src="${skinUrl}" alt="Skin" style="width:180px;height:240px;object-fit:cover;border-radius:12px;border:1px solid var(--border2);background:var(--bg3);image-rendering:pixelated;" onerror="this.src='https://mc-heads.net/body/steve'">
+      <div style="flex:1;min-width:220px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+        <div><div class="form-label">Tier</div>${tierBadge(p.tier)}</div>
+        <div><div class="form-label">Discord ID</div><div class="td-mono">${p.discord||'—'}</div></div>
+        <div>
+          <div class="form-label">Warns</div>
+          ${warnBadge(p.warns,p.pendingWarns)}
+          <div class="warn-bar"><div class="warn-fill" style="width:${Math.min(100,p.warns/3*100)}%;background:${warnColor(p.warns)}"></div></div>
+        </div>
+        <div><div class="form-label">Defenses</div><span class="badge b-blue">${p.defenses}/2 🛡</span></div>
+        <div><div class="form-label">Win Rate</div><span class="badge b-gray">${wr || 0}% WR</span></div>
+        <div><div class="form-label">UUID</div><div class="td-mono" style="word-break:break-all">${p.uuid||'—'}</div></div>
+        <div><div class="form-label">Days Held</div><span style="font-size:20px;font-weight:900;color:var(--text)">${p.daysHeld}</span></div>
+        <div><div class="form-label">Peak Status</div><span class="badge ${ps.met?'b-green':'b-gray'}">${ps.met?'✓ Peak Achieved':'In Progress'}</span></div>
+        <div><div class="form-label">NameMC</div><a href="${nameMc}" target="_blank" style="font-size:12px;color:var(--blue);text-decoration:none;">View profile</a></div>
+      </div>
+    </div>
+    <div class="form-label">Peak Tier Requirements (${p.tier})</div>
+    ${peakReqs(p.tier).map(r=>`
+      <div class="detail-row">
+        <span style="font-size:12px;">${r.d} defense(s) + ${r.days} days</span>
+        <span class="badge ${p.defenses>=r.d&&p.daysHeld>=r.days?'b-green':'b-gray'}">${p.defenses>=r.d&&p.daysHeld>=r.days?'✓ Met':'Not met'}</span>
+      </div>`).join('')}
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+      <div class="form-label" style="margin-bottom:8px">Update Days Held</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input class="form-input" id="adj-days" type="number" placeholder="Days" style="width:100px" value="${p.daysHeld}">
+        <button class="btn btn-ghost btn-sm" onclick="updateDays('${id}')">Update</button>
+        <button class="btn btn-ghost btn-sm" onclick="openModal('modal-add-warn');closeModal('modal-t2-detail')">Add Warn</button>
+      </div>
+    </div>
+    <div class="form-label" style="margin:16px 0 8px">Recent Fights</div>
+    ${pFights.slice(0,5).map(f=>`
+      <div class="detail-row">
+        <span style="font-size:12px;">vs <b>${f.lowerIgn}</b></span>
+        <span class="score-display"><span class="score-w">${f.s1}</span>–<span class="score-l">${f.s2}</span></span>
+        <span class="badge b-gray">${f.warnLabel}</span>
+        <span class="td-mono">${fmtDate(f.date)}</span>
+      </div>`).join('')||'<div style="color:var(--text3);font-size:12px;padding:8px 0">No fights yet</div>'}
+  `;
+  document.getElementById('t2d-delete').onclick=()=>{if(confirm('Delete '+p.ign+'?')){db.t2Players=db.t2Players.filter(x=>x.id!==id);save();log(`Deleted T2 player <b>${p.ign}</b>`);closeModal('modal-t2-detail');renderAll();}};
+  openModal('modal-t2-detail');
+}
+
+function adjustPoints(id){
+  const p=db.ht3Players.find(x=>x.id===id);
+  const v=parseInt(document.getElementById('adj-pts').value);
+  if(!p||isNaN(v))return;
+  p.points=Math.max(0,pts(p)+v);save();
+  log(`Points adjusted for <b>${p.ign}</b>: ${v>0?'+':''}${v} → now ${p.points} pts`);
+  closeModal('modal-player-detail');renderAll();
+}
+function updateDays(id){
+  const p=db.t2Players.find(x=>x.id===id);
+  const v=parseInt(document.getElementById('adj-days').value);
+  if(!p||isNaN(v))return;
+  p.daysHeld=Math.max(0,v);save();
+  log(`Days held updated for <b>${p.ign}</b>: ${p.daysHeld} days`);
+  closeModal('modal-t2-detail');renderAll();
+}
+
+// ═══════════════════ RENDERS ═══════════════════
+function renderAll(){
+  renderDashboard();renderHT3Players();renderHT3Fights();
+  renderT2Players();renderT2Fights();renderWarns();
+  renderPointsShop();renderRewards();renderLogs();renderStats();
+  updateWarnBadge();
+}
+
+function updateWarnBadge(){
+  const critical=db.t2Players.filter(p=>p.warns>=2).length;
+  const badge=document.getElementById('warns-badge');
+  if(critical>0){badge.style.display='inline';badge.textContent=critical;}
+  else badge.style.display='none';
+}
+
+function renderDashboard(){
+  document.getElementById('d-total').textContent=db.ht3Players.length+db.t2Players.length;
+  const totalWarns=db.t2Players.reduce((s,p)=>s+(p.warns||0),0);
+  document.getElementById('d-warns').textContent=totalWarns;
+  document.getElementById('d-fights').textContent=db.ht3Fights.length+db.t2Fights.length;
+  document.getElementById('d-demotion').textContent=db.t2Players.filter(p=>p.warns>=2).length;
+
+  const rf=document.getElementById('d-recent-fights');
+  const allFights=[...db.ht3Fights.map(f=>({...f,sys:'HT3'})),...db.t2Fights.map(f=>({...f,sys:'T2'}))].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+  rf.innerHTML=allFights.length?allFights.map(f=>`
+    <div class="detail-row">
+      <span class="badge ${f.sys==='HT3'?'b-blue':'b-amber'}" style="font-size:9px">${f.sys}</span>
+      <span style="font-size:12px;flex:1;padding:0 8px"><b>${f.testerIgn||f.higherIgn}</b> vs ${f.lt3||f.lowerIgn}</span>
+      <span class="score-display"><span class="score-w">${f.s1}</span>–<span class="score-l">${f.s2}</span></span>
+      <span class="td-mono">${fmtDate(f.date)}</span>
+    </div>`).join(''):'<div class="empty"><div class="empty-icon">⚡</div><div class="empty-text">No fights yet</div></div>';
+
+  const aw=document.getElementById('d-active-warns');
+  const warned=db.t2Players.filter(p=>p.warns>0).sort((a,b)=>b.warns-a.warns).slice(0,5);
+  aw.innerHTML=warned.length?warned.map(p=>`
+    <div class="detail-row">
+      <div style="display:flex;align-items:center;gap:8px;flex:1">
+        ${tierBadge(p.tier)}
+        <span style="font-size:12px;font-weight:700">${p.ign}</span>
+      </div>
+      ${warnBadge(p.warns,p.pendingWarns||0)}
+    </div>`).join(''):'<div class="empty"><div class="empty-icon">▲</div><div class="empty-text">No warnings</div></div>';
+
+  const pl=document.getElementById('d-points-leaders');
+  const vol=[...db.ht3Players.filter(p=>p.type==='voluntary')].sort((a,b)=>pts(b)-pts(a)).slice(0,5);
+  pl.innerHTML=vol.length?vol.map((p,i)=>`
+    <div class="detail-row">
+      <span style="color:${i===0?'var(--amber)':'var(--text3)'};font-family:'DM Mono',monospace;font-size:11px;width:16px">${i+1}</span>
+      <span style="flex:1;font-size:13px;font-weight:700;padding:0 8px">${p.ign}</span>
+      <span style="font-family:'DM Mono',monospace;font-weight:700;color:var(--blue)">${pts(p)} pts</span>
+    </div>`).join(''):'<div class="empty"><div class="empty-icon">◆</div><div class="empty-text">No voluntary HT3s</div></div>';
+
+  const pp=document.getElementById('d-peak-progress');
+  const t2sorted=[...db.t2Players].sort((a,b)=>{const pa=peakStatus(a),pb=peakStatus(b);return (pb.progress||0)-(pa.progress||0);}).slice(0,5);
+  pp.innerHTML=t2sorted.length?t2sorted.map(p=>{const ps=peakStatus(p);return`
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+        <span style="font-size:12px;font-weight:700;">${p.ign} ${tierBadge(p.tier)}</span>
+        <span class="td-mono">${p.daysHeld}d / ${ps.req.days}d</span>
+      </div>
+      <div class="progress"><div class="progress-fill" style="width:${ps.met?100:ps.progress||0}%;background:${ps.met?'var(--green)':'var(--blue)'}"></div></div>
+    </div>`}).join(''):'<div class="empty"><div class="empty-icon">◉</div><div class="empty-text">No T2+ players</div></div>';
+}
+
+function renderHT3Players(){
+  const search=(document.getElementById('ht3-search')?.value||'').toLowerCase();
+  const filter=document.getElementById('ht3-filter')?.value||'all';
+  const filtered=db.ht3Players.filter(p=>{
+    const ms=p.ign.toLowerCase().includes(search)||p.discord.includes(search);
+    const mf=filter==='all'||p.type===filter;
+    return ms&&mf;
+  });
+  const tbody=document.getElementById('ht3-tbody');
+  tbody.innerHTML=filtered.length?filtered.map(p=>`
+    <tr onclick="openHT3Detail('${p.id}')">
+      <td><div style="font-weight:700">${p.ign}</div></td>
+      <td class="td-mono">${p.discord}</td>
+      <td><span class="badge ${p.type==='voluntary'?'b-green':'b-purple'}">${p.type==='voluntary'?'Voluntary':'Non-Vol'}</span></td>
+      <td><span style="font-family:'DM Mono',monospace;font-weight:700;color:${pts(p)>=20?'var(--green)':pts(p)>=10?'var(--blue2)':'var(--text)'}">${pts(p)}</span></td>
+      <td><span style="color:var(--green)">${p.wins||0}W</span> / <span style="color:var(--red)">${p.losses||0}L</span></td>
+      <td>${p.type==='voluntary'&&pts(p)<5?'<span class="badge b-amber">⚠ Low pts</span>':'<span class="badge b-green">✓ OK</span>'}</td>
+      <td class="td-mono">${fmtDate(p.joined)}</td>
+      <td><button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openHT3Detail('${p.id}')">View</button></td>
+    </tr>`).join(''):`<tr><td colspan="8"><div class="empty"><div class="empty-icon">◉</div><div class="empty-text">No players found</div></div></td></tr>`;
+}
+
+function renderHT3Fights(){
+  const pass=db.ht3Fights.filter(f=>f.result==='pass').length;
+  const fail=db.ht3Fights.filter(f=>f.result==='fail').length;
+  document.getElementById('hf-total').textContent=db.ht3Fights.length;
+  document.getElementById('hf-pass').textContent=pass;
+  document.getElementById('hf-fail').textContent=fail;
+  document.getElementById('hf-rate').textContent=db.ht3Fights.length?Math.round(pass/db.ht3Fights.length*100)+'%':'—';
+  const tbody=document.getElementById('ht3fights-tbody');
+  tbody.innerHTML=db.ht3Fights.length?db.ht3Fights.map(f=>`
+    <tr>
+      <td class="td-mono">${fmtDate(f.date)}</td>
+      <td><b>${f.testerIgn}</b></td>
+      <td>${f.lt3}</td>
+      <td><span class="score-display"><span class="score-w">${f.s1}</span>–<span class="score-l">${f.s2}</span></span></td>
+      <td class="td-mono" style="font-size:10px">${f.type}</td>
+      <td><span class="badge ${f.result==='pass'?'b-green':'b-red'}">${f.result==='pass'?'✓ pass':'✗ fail'}</span></td>
+      <td style="color:${f.pts>0?'var(--green)':'var(--text3)'};font-family:'DM Mono',monospace">${f.pts>0?'+'+f.pts:'—'}</td>
+      <td style="color:var(--text2);font-size:12px">${f.notes||'—'}</td>
+    </tr>`).join(''):`<tr><td colspan="8"><div class="empty"><div class="empty-icon">⚡</div><div class="empty-text">No fights logged</div></div></td></tr>`;
+}
+
+function renderT2Players(){
+  const search=(document.getElementById('t2-search')?.value||'').toLowerCase();
+  const filter=document.getElementById('t2-tier-filter')?.value||'all';
+  const filtered=db.t2Players.filter(p=>{
+    const ms=p.ign.toLowerCase().includes(search);
+    const mf=filter==='all'||p.tier===filter;
+    return ms&&mf;
+  });
+  const tbody=document.getElementById('t2-tbody');
+  tbody.innerHTML=filtered.length?filtered.map(p=>{
+    const ps=peakStatus(p);
+    return`<tr onclick="openT2Detail('${p.id}')">
+      <td><div style="font-weight:700">${p.ign}</div><div class="td-mono">${p.discord||'—'}</div></td>
+      <td>${tierBadge(p.tier)}</td>
+      <td>
+        ${warnBadge(p.warns,p.pendingWarns||0)}
+        <div class="warn-bar" style="width:80px;margin-top:4px"><div class="warn-fill" style="width:${Math.min(100,p.warns/3*100)}%;background:${warnColor(p.warns)}"></div></div>
+      </td>
+      <td>${p.pendingWarns>0?`<span class="badge b-gray">+${p.pendingWarns} pending</span>`:'<span style="color:var(--text3)">—</span>'}</td>
+      <td><span class="badge b-blue">${p.defenses}/2 🛡</span></td>
+      <td class="td-mono">${p.daysHeld}d</td>
+      <td><span class="badge ${ps.met?'b-green':'b-gray'}">${ps.met?'✓ Peak':(ps.progress||0)+'%'}</span></td>
+      <td>${p.warns>=3?'<span class="badge b-red">⚠ DEMOTE</span>':p.warns>=2?'<span class="badge b-amber">⚠ At risk</span>':'<span class="badge b-green">✓ OK</span>'}</td>
+      <td><button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openT2Detail('${p.id}')">View</button></td>
+    </tr>`;}).join(''):`<tr><td colspan="9"><div class="empty"><div class="empty-icon">◉</div><div class="empty-text">No T2+ players</div></div></td></tr>`;
+}
+
+function renderT2Fights(){
+  const pass=db.t2Fights.filter(f=>f.outcome==='pass').length;
+  const fail=db.t2Fights.filter(f=>f.outcome==='fail').length;
+  document.getElementById('tf-total').textContent=db.t2Fights.length;
+  document.getElementById('tf-pass').textContent=pass;
+  document.getElementById('tf-fail').textContent=fail;
+  document.getElementById('tf-rate').textContent=db.t2Fights.length?Math.round(pass/db.t2Fights.length*100)+'%':'—';
+  const tbody=document.getElementById('t2fights-tbody');
+  tbody.innerHTML=db.t2Fights.length?db.t2Fights.map(f=>`
+    <tr>
+      <td class="td-mono">${fmtDate(f.date)}</td>
+      <td><b>${f.higherIgn}</b></td>
+      <td>${f.lowerIgn}</td>
+      <td><span class="score-display"><span class="score-w">${f.s1}</span>–<span class="score-l">${f.s2}</span></span></td>
+      <td class="td-mono" style="font-size:10px">${f.cat}</td>
+      <td><span class="badge ${f.outcome==='pass'?'b-green':'b-red'}">${f.outcome==='pass'?'✓ pass':'✗ fail'}</span></td>
+      <td><span class="badge b-gray">${f.warnLabel}</span></td>
+      <td>${f.defense>0?'<span class="badge b-blue">🛡 +1D</span>':'<span style="color:var(--text3)">—</span>'}</td>
+    </tr>`).join(''):`<tr><td colspan="8"><div class="empty"><div class="empty-icon">⚡</div><div class="empty-text">No T2 fights yet</div></div></td></tr>`;
+}
+
+function renderWarns(){
+  const el=document.getElementById('warns-content');
+  const sorted=[...db.t2Players].sort((a,b)=>b.warns-a.warns);
+  if(!sorted.length){el.innerHTML='<div class="empty"><div class="empty-icon">▲</div><div class="empty-text">No T2+ players</div></div>';return;}
+  el.innerHTML=sorted.map(p=>`
+    <div class="card" style="${p.warns>=3?'border-color:var(--redborder);':p.warns>=2?'border-color:var(--amberborder);':''}">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:200px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            ${tierBadge(p.tier)}
+            <span style="font-weight:800;font-size:15px">${p.ign}</span>
+            ${p.warns>=3?'<span class="badge b-red">⚠ DEMOTE NOW</span>':p.warns>=2?'<span class="badge b-amber">⚠ At risk</span>':''}
+          </div>
+          <div class="td-mono" style="margin-bottom:8px">${p.discord||'no discord'}</div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px;">
+            <span style="font-size:12px">Warns: <b style="color:${warnColor(p.warns)}">${p.warns}/3</b></span>
+            ${p.pendingWarns>0?`<span style="font-size:12px">Pending: <b style="color:var(--blue)">${p.pendingWarns}</b></span>`:''}
+            <span style="font-size:12px">Defenses: <b style="color:var(--blue)">${p.defenses}/2</b></span>
+          </div>
+          <div class="warn-bar"><div class="warn-fill" style="width:${Math.min(100,p.warns/3*100)}%;background:${warnColor(p.warns)}"></div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button class="btn btn-ghost btn-sm" onclick="quickWarn('${p.id}',1)">+1 Warn</button>
+          <button class="btn btn-ghost btn-sm" onclick="quickWarn('${p.id}',-1)">-1 Warn</button>
+          <button class="btn btn-ghost btn-sm" onclick="openT2Detail('${p.id}')">View</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function quickWarn(id,delta){
+  const p=db.t2Players.find(x=>x.id===id);
+  if(!p)return;
+  p.warns=Math.max(0,Math.min(3,(p.warns||0)+delta));save();
+  log(`Warn ${delta>0?'added to':'removed from'} <b>${p.ign}</b> — now ${p.warns}/3`);
+  renderAll();
+}
+
+function renderPointsShop(){
+  document.getElementById('rewards-shop-list').innerHTML=rewards.map(r=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-size:13px;font-weight:700">${r.icon} ${r.name}</div>
+        <div style="font-size:11px;color:var(--text3)">${r.desc}</div>
+      </div>
+      <span style="font-family:'DM Mono',monospace;font-weight:700;color:var(--amber)">${r.cost} pts</span>
+    </div>`).join('');
+
+  const ph=document.getElementById('purchase-history-list');
+  ph.innerHTML=db.purchases.length?db.purchases.map(x=>`
+    <div class="detail-row">
+      <div><div style="font-size:12px;font-weight:700">${x.playerIgn}</div><div style="font-size:11px;color:var(--text3)">${x.rewardName}</div></div>
+      <span style="color:var(--amber);font-family:'DM Mono',monospace">-${x.cost} pts</span>
+      <span class="td-mono">${fmtDate(x.date)}</span>
+    </div>`).join(''):'<div class="empty"><div class="empty-icon">★</div><div class="empty-text">No purchases yet</div></div>';
+}
+
+function renderRewards(){
+  document.getElementById('rewards-config').innerHTML=rewards.map(r=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-size:13px;font-weight:700">${r.icon} ${r.name}</div>
+        <div style="font-size:11px;color:var(--text3)">${r.desc}</div>
+      </div>
+      <span style="font-family:'DM Mono',monospace;font-weight:700;color:var(--amber)">${r.cost} pts</span>
+    </div>`).join('');
+  const el=document.getElementById('all-purchases');
+  el.innerHTML=db.purchases.length?db.purchases.map(x=>`
+    <div class="detail-row">
+      <div><b>${x.playerIgn}</b> — ${x.rewardName}</div>
+      <span style="color:var(--amber);font-family:'DM Mono',monospace">-${x.cost}</span>
+      <span class="td-mono">${fmtDate(x.date)}</span>
+    </div>`).join(''):'<div class="empty"><div class="empty-icon">★</div><div class="empty-text">No purchases</div></div>';
+}
+
+function renderLogs(){
+  const q=(document.getElementById('logs-search')?.value||'').toLowerCase();
+  const list=db.logs.filter(l=>!q||l.msg.toLowerCase().includes(q));
+  const el=document.getElementById('logs-list');
+  el.innerHTML=list.length?list.map(l=>`
+    <div class="log-row">
+      <div class="log-time">${fmtTime(l.time)}</div>
+      <div class="log-dot" style="background:var(--blue)"></div>
+      <div class="log-msg">${l.msg}</div>
+    </div>`).join(''):'<div class="empty"><div class="empty-icon">≡</div><div class="empty-text">No activity yet</div></div>';
+  const mini=document.getElementById('logs-mini');
+  if(mini)mini.innerHTML=db.logs.length?db.logs.slice(0,5).map(l=>`
+    <div class="detail-row" style="gap:8px;">
+      <span class="badge b-blue" style="font-size:10px;">LOG</span>
+      <span style="flex:1;font-size:12px;">${l.msg}</span>
+      <span class="td-mono" style="font-size:10px;">${fmtTime(l.time)}</span>
+    </div>`).join(''):'<div class="empty"><div class="empty-text">No activity</div></div>';
+  const total=document.getElementById('logs-total');
+  if(total)total.textContent=db.logs.length;
+  const latest=document.getElementById('logs-latest');
+  if(latest)latest.textContent=db.logs[0]?`${fmtTime(db.logs[0].time)} — ${db.logs[0].msg}`:'—';
+  const count=document.getElementById('logs-count');
+  if(count)count.textContent=`${list.length} entries`;
+}
+
+function renderStats(){
+  const ht3p=db.ht3Fights.filter(f=>f.result==='pass').length;
+  const t2p=db.t2Fights.filter(f=>f.outcome==='pass').length;
+  const vol=db.ht3Players.filter(p=>p.type==='voluntary');
+  const avgP=vol.length?Math.round(vol.reduce((s,p)=>s+pts(p),0)/vol.length):null;
+  document.getElementById('s-ht3pass').textContent=db.ht3Fights.length?Math.round(ht3p/db.ht3Fights.length*100)+'%':'—';
+  document.getElementById('s-t2pass').textContent=db.t2Fights.length?Math.round(t2p/db.t2Fights.length*100)+'%':'—';
+  document.getElementById('s-avgpts').textContent=avgP!==null?avgP:'—';
+  document.getElementById('s-risk').textContent=db.t2Players.filter(p=>p.warns>=2).length;
+
+  const bd=document.getElementById('s-ht3-breakdown');
+  const ht3fail=db.ht3Fights.filter(f=>f.result==='fail').length;
+  bd.innerHTML=db.ht3Fights.length?`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--green)">✓ Pass (LT3 passed)</span><span>${ht3p}</span></div>
+      <div class="progress"><div class="progress-fill" style="width:${Math.round(ht3p/db.ht3Fights.length*100)}%;background:var(--green)"></div></div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--red)">✗ Fail (LT3 failed)</span><span>${ht3fail}</span></div>
+      <div class="progress"><div class="progress-fill" style="width:${Math.round(ht3fail/db.ht3Fights.length*100)}%;background:var(--red)"></div></div>
+    </div>`:'<div class="empty" style="padding:24px 0"><div class="empty-text">No fights yet</div></div>';
+
+  const lb=document.getElementById('s-leaderboard');
+  const sorted=[...vol].sort((a,b)=>pts(b)-pts(a));
+  lb.innerHTML=sorted.length?sorted.map((p,i)=>`
+    <div class="detail-row">
+      <span style="font-family:'DM Mono',monospace;font-size:11px;color:${i===0?'var(--amber)':i===1?'var(--text2)':'var(--text3)'};width:20px;font-weight:900">${i+1}</span>
+      <span style="flex:1;font-weight:700;padding:0 8px">${p.ign}</span>
+      <span style="font-family:'DM Mono',monospace;font-weight:700;color:var(--blue)">${pts(p)} pts</span>
+    </div>`).join(''):'<div class="empty"><div class="empty-text">No voluntary HT3s</div></div>';
+}
+
+// ═══════════════════ THEME ═══════════════════
+function toggleDark(){
+  const el=document.documentElement;
+  const isDark=el.classList.toggle('dark');
+  localStorage.setItem('pvp-dark',isDark?'1':'0');
+  const lbl=document.getElementById('theme-label');
+  const track=document.querySelector('.toggle-track');
+  const icon=document.getElementById('theme-icon');
+  if(lbl)lbl.textContent=isDark?'Light mode':'Dark mode';
+  if(track)track.classList.toggle('on',isDark);
+  if(icon)icon.innerHTML=isDark
+    ?'<path d="M13 7.5a5.5 5.5 0 11-6-6A4.5 4.5 0 0013 7.5z" stroke="currentColor" stroke-width="1.3" fill="none"/>'
+    :'<path d="M7.5 1v1M7.5 13v1M1 7.5H2M13 7.5h1M3.05 3.05l.7.7M11.25 11.25l.7.7M3.05 11.95l.7-.7M11.25 3.75l.7-.7M7.5 5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>';
+}
+// ═══════════════════ INIT ═══════════════════
+load();
+if(localStorage.getItem('pvp-dark')==='1'){
+  document.documentElement.classList.add('dark');
+  const lbl=document.getElementById('theme-label');
+  const track=document.querySelector('.toggle-track');
+  const icon=document.getElementById('theme-icon');
+  if(lbl)lbl.textContent='Light mode';
+  if(track)track.classList.add('on');
+  if(icon)icon.innerHTML='<path d="M13 7.5a5.5 5.5 0 11-6-6A4.5 4.5 0 0013 7.5z" stroke="currentColor" stroke-width="1.3" fill="none"/>';
+}
+renderAll();
+</script>
+</body>
+</html>
+
+</div>
+</body>
+</html>

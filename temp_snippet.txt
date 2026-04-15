@@ -1,0 +1,25 @@
+// ── MC SKIN LOOKUP ──
+async function lookupIGN(inputId, profileId){
+  const ign=document.getElementById(inputId).value.trim();
+  const el=document.getElementById(profileId);
+  if(!ign){el.innerHTML='';return;}
+  el.innerHTML='<div style="color:var(--text3);font-size:12px;padding:8px 0">Looking up '+ign+'...</div>';
+  try{
+    const r=await fetch('https://api.minetools.eu/uuid/'+encodeURIComponent(ign));
+    const d=await r.json();
+    if(d.status==='ERR'||!d.id){el.innerHTML='<div style="color:var(--red);font-size:12px;padding:6px 0">Player not found.</div>';return;}
+    const uuid=d.id;
+    const uuidFmt=uuid.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/,'$1-$2-$3-$4-$5');
+    const skinUrl='https://mc-heads.net/avatar/'+uuid+'/64';
+    el.innerHTML=`<div style="display:flex;gap:12px;align-items:center;background:var(--bg3);border-radius:var(--r2);padding:12px;border:1px solid var(--border);margin-bottom:10px;">
+      <img src="${skinUrl}" style="width:56px;height:56px;border-radius:8px;image-rendering:pixelated;border:2px solid var(--border2);" onerror="this.src='https://mc-heads.net/avatar/steve/56'">
+      <div>
+        <div style="font-size:16px;font-weight:900">${d.name}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-top:2px;word-break:break-all">${uuidFmt}</div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <a href="https://namemc.com/profile/${uuid}" target="_blank" style="font-size:11px;color:var(--blue);text-decoration:none;background:var(--bluedim);padding:2px 8px;border-radius:99px;border:1px solid var(--border2);font-weight:600">NameMC</a>
+          <a href="https://laby.net/@${d.name}" target="_blank" style="font-size:11px;color:var(--blue);text-decoration:none;background:var(--bluedim);padding:2px 8px;border-radius:99px;border:1px solid var(--border2);font-weight:600">Laby.net</a>
+        </div>
+      </div>
+    </div>`;
+    el.dataset.uuid=uuidFmt;
